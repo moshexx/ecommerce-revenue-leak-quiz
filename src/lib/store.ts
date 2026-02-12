@@ -19,6 +19,7 @@ export interface QuizState {
         name?: string
         email?: string
         phone?: string
+        marketingConsent?: boolean
     }
     setStep: (step: number) => void
     setAnswer: (key: string, value: any) => void

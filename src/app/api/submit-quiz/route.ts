@@ -1,27 +1,50 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-export async function POST(request: Request) {
-    try {
-        const body = await request.json();
+const N8N_WEBHOOK_URL = process.env.N8N_WEBHOOK_URL || 'https://n8n.simpliflow.me/webhook/fc476df0-4efa-4675-87e9-da40b68da9ba';
 
-        const response = await fetch('https://n8n.simpliflow.me/webhook/fc476df0-4efa-4675-87e9-da40b68da9ba', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(body),
-        });
+export async function POST(request: NextRequest) {
+  try {
 
-        if (!response.ok) {
-            throw new Error(`n8n webhook failed: ${response.statusText}`);
-        }
+    // Get quiz data from frontend
+    const quizData = await request.json();
+    console.log('Received quiz submission:', {
+      email: quizData.email,
+      marketingConsent: quizData.marketingConsent
+    });
 
-        return NextResponse.json({ success: true });
-    } catch (error) {
-        console.error('Error proxying to n8n:', error);
-        return NextResponse.json(
-            { error: 'Failed to submit quiz data' },
-            { status: 500 }
-        );
+    // Forward to n8n webhook
+    const response = await fetch(N8N_WEBHOOK_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(quizData),
+    });
+
+    if (!response.ok) {
+      console.error('n8n webhook error:', response.statusText);
+      // Don't fail the request if webhook fails
+      return NextResponse.json(
+        { success: true, message: 'Quiz submitted successfully' },
+        { status: 200 }
+      );
     }
+
+    const result = await response.json();
+
+    return NextResponse.json(
+      { success: true, data: result },
+      { status: 200 }
+    );
+
+  } catch (error) {
+    console.error('Quiz submission error:', error);
+
+    // Return success even on error (graceful degradation)
+    // User should still see results, even if webhook fails
+    return NextResponse.json(
+      { success: true, message: 'Quiz submitted' },
+      { status: 200 }
+    );
+  }
 }

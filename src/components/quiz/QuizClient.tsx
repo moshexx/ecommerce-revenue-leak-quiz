@@ -76,7 +76,7 @@ export default function QuizClient() {
         // Validation
         if (currentQ.type === 'single' && !answers[currentQ.id as keyof typeof answers]) return
         if (currentQ.type === 'multi' && (answers.postPurchase.length === 0)) return
-        if (currentQ.type === 'form' && (!answers.name || !answers.email)) return
+        if (currentQ.type === 'form' && (!answers.name || !answers.email || !answers.marketingConsent)) return
 
         if (step < QUESTIONS.length - 1) {
             nextStep()
@@ -225,6 +225,21 @@ export default function QuizClient() {
                             value={answers.phone || ''}
                             onChange={(e) => setAnswer('phone', e.target.value)}
                         />
+                    </div>
+                    <div className="flex flex-row items-start space-x-3 space-y-0 pt-2">
+                        <Checkbox
+                            id="marketing-consent"
+                            checked={answers.marketingConsent === true}
+                            onCheckedChange={(checked) => setAnswer('marketingConsent', checked === true)}
+                        />
+                        <div className="grid gap-1.5 leading-none">
+                            <Label
+                                htmlFor="marketing-consent"
+                                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                            >
+                                I verify that I own the store I'm auditing and I agree to receive marketing communications about fixing my revenue leaks.
+                            </Label>
+                        </div>
                     </div>
                 </div>
             )
